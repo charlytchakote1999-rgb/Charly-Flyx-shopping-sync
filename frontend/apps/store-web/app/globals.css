@@ -1,0 +1,78 @@
+:root {
+  --bg: #fff8ef;
+  --panel: #fff;
+  --ink: #232323;
+  --muted: #676767;
+  --accent: #005f73;
+  --accent-soft: #d7f0f4;
+  --error: #c1121f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", "Lucida Sans", Arial, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(160deg, #fff8ef 0%, #ffe6c8 55%, #f5fff8 100%);
+}
+
+.page {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: min(900px, 100%);
+  display: grid;
+  gap: 1rem;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 14px;
+  border: 1px solid #f0dac0;
+  padding: 1rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+input,
+button {
+  font: inherit;
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d1d1d1;
+}
+
+button {
+  cursor: pointer;
+  background: var(--accent);
+  color: white;
+  border: none;
+}
+
+button[disabled] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.notice {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+}
+
+ul {
+  margin: 0.5rem 0 0;
+}

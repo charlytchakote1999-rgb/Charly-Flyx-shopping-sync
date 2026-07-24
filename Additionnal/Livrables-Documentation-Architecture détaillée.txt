@@ -1,0 +1,147 @@
+FLYX - Documentation
+
+
+
+1) Architecture
+
+Le projet est compose de 2 microservices backend et 2 applications frontend.
+
+- ClientService (ASP.NET Core): gere clients, listes, soumission et mise a jour.
+- StoreService (ASP.NET Core): gere magasins, transactions en attente et traitement.
+- Client Web (Next.js): interface utilisateur cote client.
+- Store Web (Next.js): interface utilisateur cote magasin.
+
+Chaque service respecte une architecture N-tiers:
+- Api: expose les routes REST.
+- Application: contient la logique metier.
+- Domain: contient les entites metier.
+- Infrastructure/Persistence: acces base SQLite via EF Core.
+- Infrastructure/Insights: integration Application Insights (lecture/ecriture).
+
+Aucun appel HTTP direct entre ClientService et StoreService.
+Aucune jointure et aucune cle etrangere entre les bases Client et Store.
+
+
+
+2) Role d'Application Insights
+
+Application Insights est le bus de synchronisation entre services.
+
+- ClientService ecrit l'evenement ListSubmitted avec:
+  TransactionId, ListId, ClientId, StoreId, Products.
+- StoreService lit ListSubmitted, traite la transaction, puis ecrit ListProcessed avec:
+  TransactionId, ListId, StoreId, BoughtProducts.
+- ClientService lit ListProcessed pour finaliser la liste ou creer une liste restante.
+
+TransactionId (Guid) est la seule cle de correlation inter-services.
+
+
+
+3) Diagramme d'architecture (ASCII)
+
++-------------------+        REST :5001        +----------------------+
+| Client Web        | ----------------------->  | ClientService API    |
+| Next.js (3000)    |                           | + Application layer   |
++-------------------+                           +----------+-----------+
+                                                          |
+                                                          v
+                                                   +-------------+
+                                                   | client.db    |
+                                                   +-------------+
+                                                          |
+                                       TrackEvent ListSubmitted
+                                                          |
+                                                          v
+                                                   +----------------------+
+                                                   | Application Insights |
+                                                   +----------------------+
+                                                          ^
+                                       TrackEvent ListProcessed
+                                                          |
++-------------------+        REST :5002        +----------+-----------+
+| Store Web         | ----------------------->  | StoreService API     |
+| Next.js (3001)    |                           | + Application layer   |
++-------------------+                           +----------+-----------+
+                                                          |
+                                                          v
+                                                   +-------------+
+                                                   | store.db     |
+                                                   +-------------+
+
+
+
+4) Schema des bases de données
+
+Base CLIENT (client.db)
+
+Clients
+- Id (PK)
+- Name
+
+ShoppingLists
+- Id (PK)
+- ClientId (FK -> Clients.Id)
+- Name
+- Status
+- CreatedAtUtc
+- LastTransactionId
+
+ShoppingListItems
+- Id (PK)
+- ShoppingListId (FK -> ShoppingLists.Id)
+- ProductName
+
+Base STORE (store.db)
+
+Stores
+- Id (PK)
+- Name
+
+ProcessedTransactions
+- Id (PK)
+- StoreId
+- TransactionId (UNIQUE)
+- ProcessedAtUtc
+
+Note: aucune relation entre client.db et store.db.
+
+
+
+5) Diagramme de classes (ASCII)
+
+Client (Id, Name)
+  1 ---- * ShoppingList (Id, ClientId, Name, Status, LastTransactionId)
+                 1 ---- * ShoppingListItem (Id, ShoppingListId, ProductName)
+
+Store (Id, Name)
+  1 ---- * ProcessedTransaction (Id, StoreId, TransactionId, ProcessedAtUtc)
+
+
+
+6) Diagramme de sequence (ASCII)
+
+Client Web -> ClientService : Creer client + liste
+ClientService -> client.db   : Enregistrer donnees
+
+Client Web -> ClientService : Soumettre liste (StoreId)
+ClientService -> AppInsights: TrackEvent ListSubmitted(TransactionId, produits)
+
+Store Web -> StoreService   : Lire transactions en attente
+StoreService -> AppInsights : Query ListSubmitted (StoreId)
+
+Store Web -> StoreService   : Traiter transaction
+StoreService -> AppInsights : Query ListSubmitted (TransactionId)
+StoreService -> StoreService: Selection aleatoire des produits
+StoreService -> AppInsights : TrackEvent ListProcessed(TransactionId, boughtProducts)
+StoreService -> store.db    : Memoriser transaction traitee
+
+Client Web -> ClientService : Mettre a jour ma liste
+ClientService -> AppInsights: Query ListProcessed (TransactionId)
+
+alt tous les produits achetes
+  ClientService -> client.db : Liste = Completed
+else produits restants
+  ClientService -> client.db : Liste originale = Completed
+  ClientService -> client.db : Creer nouvelle liste Draft (restants)
+end
+

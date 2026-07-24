@@ -1,0 +1,13 @@
+{
+  "name": "shopping-monorepo-frontend",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:client": "npm run dev -w @shopping/client-web",
+    "dev:store": "npm run dev -w @shopping/store-web",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
+  }
+}

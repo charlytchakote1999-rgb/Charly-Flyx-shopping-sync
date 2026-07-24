@@ -1,0 +1,94 @@
+:root {
+  --bg: #f2f7f4;
+  --panel: #ffffff;
+  --ink: #152026;
+  --muted: #5d6a74;
+  --accent: #ef6c32;
+  --accent-soft: #ffd8c8;
+  --ok: #007f5f;
+  --error: #b00020;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 10% 10%, #d9efe4, transparent 45%),
+    radial-gradient(circle at 80% 20%, #ffe4d6, transparent 50%),
+    var(--bg);
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2rem 1rem;
+}
+
+.container {
+  width: min(960px, 100%);
+  display: grid;
+  gap: 1rem;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(21, 32, 38, 0.08);
+  padding: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+input,
+button {
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid #c4d0d9;
+  padding: 0.6rem 0.8rem;
+}
+
+button {
+  border: none;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+button[disabled] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.notice {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+}
+
+.success {
+  color: var(--ok);
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
